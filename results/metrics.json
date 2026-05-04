@@ -1,0 +1,90 @@
+[
+  {
+    "name": "TF-IDF + MultinomialNB",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 0.707119300001068,
+    "predict_seconds": 0.12455260001297574,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "TF-IDF + LinearSVC",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 1.1135195000097156,
+    "predict_seconds": 0.12914060000912286,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "TF-IDF + TruncatedSVD + MLPClassifier",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 5.623130099993432,
+    "predict_seconds": 0.18523180000192951,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "TF-IDF + TruncatedSVD + DecisionTree",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 1.4373827999952482,
+    "predict_seconds": 0.07217150001088157,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "TF-IDF + TruncatedSVD + kNN (cosine)",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 1.7333575000084238,
+    "predict_seconds": 0.42826610000338405,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "Word2Vec (PyTorch) mean-pool + RandomForest",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 12.987792400002945,
+    "predict_seconds": 0.07958100001269486,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "Word2Vec (PyTorch) mean-pool + kNN",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 0.0018527999927755445,
+    "predict_seconds": 1.583372799999779,
+    "n_train": 7600,
+    "n_test": 1900
+  },
+  {
+    "name": "BPE (HF tokenizers) + TF-IDF + MultinomialNB",
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "train_seconds": 1.0103744000080042,
+    "predict_seconds": 0.1735227000026498,
+    "n_train": 7600,
+    "n_test": 1900
+  }
+]
