@@ -1,12 +1,3 @@
-"""
-Nemotron Model Reasoning Challenge — task_type text classification.
-
-Uses train_with_task_type.csv (prompt + answer -> task_type label).
-Implements multiple representation + classifier pipelines, times training and
-inference, logs metrics, and writes comparison figures under ./figures/.
-
-"""
-
 from __future__ import annotations
 
 import json
@@ -28,7 +19,6 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
-    f1_score,
     precision_recall_fscore_support,
 )
 from sklearn.model_selection import train_test_split
@@ -45,9 +35,6 @@ from tokenizers.pre_tokenizers import Whitespace
 from tokenizers.trainers import BpeTrainer
 
 
-# -----------------------------------------------------------------------------
-# Paths & constants
-# -----------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / "train_with_task_type.csv"
 FIG_DIR = ROOT / "figures"
@@ -55,8 +42,7 @@ RESULTS_PATH = ROOT / "results" / "metrics.json"
 
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
-# Three pipelines highlighted in the assignment report / scatter plots
-FORMAL_COMPARE = (
+KEY_MODELS = (
     "TF-IDF + MultinomialNB",
     "TF-IDF + LinearSVC",
     "Word2Vec (PyTorch) mean-pool + RandomForest",
@@ -77,7 +63,6 @@ class RunResult:
 
 
 def basic_preprocess(df: pd.DataFrame) -> tuple[pd.Series, np.ndarray]:
-    """Combine prompt and answer; light normalization for robust matching."""
     prompt = df["prompt"].fillna("").astype(str)
     answer = df["answer"].fillna("").astype(str)
     text = (prompt + "\n" + answer).str.replace(r"\s+", " ", regex=True).str.strip()
@@ -90,7 +75,6 @@ def tokenize_simple(text: str) -> list[str]:
 
 
 def build_bpe_tokenizer(texts: Iterable[str], vocab_size: int = 8000) -> Tokenizer:
-    """Train a small BPE tokenizer (Hugging Face `tokenizers` library)."""
     tokenizer = Tokenizer(BPE(unk_token="<unk>"))
     tokenizer.pre_tokenizer = Whitespace()
     trainer = BpeTrainer(
@@ -110,9 +94,6 @@ def texts_to_bpe_strings(tokenizer: Tokenizer, texts: Sequence[str]) -> list[str
     return out
 
 
-# -----------------------------------------------------------------------------
-# PyTorch skip-gram Word2Vec (negative sampling) — avoids gensim C++ build on Py3.14
-# -----------------------------------------------------------------------------
 class SkipGramNegSampling(nn.Module):
     def __init__(self, vocab_size: int, embed_dim: int):
         super().__init__()
@@ -124,10 +105,9 @@ class SkipGramNegSampling(nn.Module):
     def forward(
         self, center: torch.Tensor, pos: torch.Tensor, neg: torch.Tensor
     ) -> torch.Tensor:
-        # center: (B,), pos: (B, k), neg: (B, m)
-        v = self.in_embed(center)  # (B, d)
-        pos_u = self.out_embed(pos)  # (B, k, d)
-        neg_u = self.out_embed(neg)  # (B, m, d)
+        v = self.in_embed(center)
+        pos_u = self.out_embed(pos)
+        neg_u = self.out_embed(neg)
         pos_sc = (pos_u * v.unsqueeze(1)).sum(-1)
         neg_sc = (neg_u * v.unsqueeze(1)).sum(-1)
         loss = -F.logsigmoid(pos_sc).mean() - F.logsigmoid(-neg_sc).mean()
@@ -155,10 +135,6 @@ def sample_skipgram_pairs(
     rng: np.random.Generator,
     max_pairs_per_epoch: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Sample (center, context) pairs by shuffling document order each pass so
-    training sees the full corpus, not only the first few prompts.
-    """
     centers: list[int] = []
     contexts: list[int] = []
     for di in rng.permutation(len(token_lists)):
@@ -200,10 +176,6 @@ def train_pytorch_word2vec(
     max_pairs_per_epoch: int = 500_000,
     device: str | None = None,
 ) -> tuple[np.ndarray, dict[str, int]]:
-    """
-    Train skip-gram with negative sampling; return input embedding weights
-    (vocab_size, embed_dim) and stoi mapping.
-    """
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     stoi, _ = build_vocab(token_lists, min_count=min_count, max_vocab=max_vocab)
     if len(stoi) < 10:
@@ -227,7 +199,6 @@ def train_pytorch_word2vec(
             center = torch.from_numpy(c_arr[idx]).to(device)
             pos = torch.from_numpy(p_arr[idx]).unsqueeze(1).to(device)
             neg = torch.randint(0, vocab_size, (len(idx), neg_samples), device=device)
-            # ensure negatives are not the center word
             neg = torch.where(neg == center.unsqueeze(1), (neg + 1) % vocab_size, neg)
             opt.zero_grad()
             loss = model(center, pos, neg)
@@ -241,7 +212,6 @@ def train_pytorch_word2vec(
 def mean_pool_doc_vectors(
     token_lists: list[list[str]], emb: np.ndarray, stoi: dict[str, int]
 ) -> np.ndarray:
-    """Mean-pooled word vectors; OOV words skipped."""
     dim = emb.shape[1]
     out = np.zeros((len(token_lists), dim), dtype=np.float32)
     for i, toks in enumerate(token_lists):
@@ -283,9 +253,9 @@ def evaluate_run(
     )
 
 
-def plot_comparisons(results: list[RunResult], formal_names: tuple[str, ...]) -> None:
+def plot_comparisons(results: list[RunResult], compare_names: tuple[str, ...]) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    formal = [r for r in results if r.name in formal_names]
+    formal = [r for r in results if r.name in compare_names]
     if len(formal) < 2:
         formal = results[:3]
 
@@ -308,7 +278,6 @@ def plot_comparisons(results: list[RunResult], formal_names: tuple[str, ...]) ->
     fig.savefig(FIG_DIR / "metrics_bar_formal.png", dpi=150)
     plt.close(fig)
 
-    # Speed bar chart (train vs inference)
     fig2, ax2 = plt.subplots(figsize=(11, 5))
     w2 = 0.35
     ax2.bar(x - w2 / 2, [r.train_seconds for r in formal], w2, label="Train (s)")
@@ -322,8 +291,6 @@ def plot_comparisons(results: list[RunResult], formal_names: tuple[str, ...]) ->
     fig2.savefig(FIG_DIR / "speed_bar_formal.png", dpi=150)
     plt.close(fig2)
 
-    # Scatter: weighted F1 vs inference time (all runs).
-    # Legend instead of in-chart labels so names do not overlap when F1 ties at 1.0.
     cmap = plt.get_cmap("tab10")
     fig3, ax3 = plt.subplots(figsize=(9, 6))
     for i, r in enumerate(results):
@@ -385,9 +352,6 @@ def main() -> None:
     results: list[RunResult] = []
     token_train = [tokenize_simple(t) for t in X_train_text]
     token_test = [tokenize_simple(t) for t in X_test_text]
-    token_all = token_train + token_test
-
-    # ----- 1) TF-IDF + Multinomial Naive Bayes -----
     pipe_nb = Pipeline(
         [
             (
@@ -418,7 +382,6 @@ def main() -> None:
         )
     )
 
-    # ----- 2) TF-IDF + Linear SVM -----
     pipe_svm = Pipeline(
         [
             (
@@ -458,7 +421,6 @@ def main() -> None:
         )
     )
 
-    # ----- 3) TF-IDF truncated SVD + MLP (neural network) -----
     pipe_mlp = Pipeline(
         [
             (
@@ -502,7 +464,6 @@ def main() -> None:
         )
     )
 
-    # ----- 4) TF-IDF + SVD + Decision Tree -----
     pipe_dt = Pipeline(
         [
             (
@@ -542,7 +503,6 @@ def main() -> None:
         )
     )
 
-    # ----- 5) TF-IDF + SVD + k-NN -----
     pipe_knn_tfidf = Pipeline(
         [
             (
@@ -578,7 +538,6 @@ def main() -> None:
         )
     )
 
-    # ----- 6) PyTorch Word2Vec mean-pool + Random Forest -----
     t_w2v = time.perf_counter()
     emb_matrix, stoi = train_pytorch_word2vec(
         token_train,
@@ -620,7 +579,6 @@ def main() -> None:
         )
     )
 
-    # ----- 7) Same embeddings + k-NN -----
     knn_w = KNeighborsClassifier(n_neighbors=11, metric="euclidean", weights="distance")
     t0 = time.perf_counter()
     knn_w.fit(X_tr_w2v, y_train)
@@ -638,7 +596,6 @@ def main() -> None:
         )
     )
 
-    # ----- 8) BPE (tokenizers) + TF-IDF + MultinomialNB -----
     bpe = build_bpe_tokenizer(X_train_text, vocab_size=8000)
     X_train_bpe = texts_to_bpe_strings(bpe, X_train_text)
     X_test_bpe = texts_to_bpe_strings(bpe, X_test_text)
@@ -673,7 +630,6 @@ def main() -> None:
         )
     )
 
-    # ----- Console report -----
     print("\n=== Nemotron task_type classification ===\n")
     for r in results:
         print(f"{r.name}")
@@ -695,11 +651,10 @@ def main() -> None:
         )
     )
 
-    # Persist JSON + figures
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         json.dump([asdict(r) for r in results], f, indent=2)
-    plot_comparisons(results, FORMAL_COMPARE)
+    plot_comparisons(results, KEY_MODELS)
     print(f"Saved metrics to {RESULTS_PATH}")
     print(f"Saved figures to {FIG_DIR}")
 

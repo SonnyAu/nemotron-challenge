@@ -5,8 +5,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 0.707119300001068,
-    "predict_seconds": 0.12455260001297574,
+    "train_seconds": 0.40658169996459037,
+    "predict_seconds": 0.07534260000102222,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -16,8 +16,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 1.1135195000097156,
-    "predict_seconds": 0.12914060000912286,
+    "train_seconds": 0.6427024999866262,
+    "predict_seconds": 0.07395910000195727,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -27,8 +27,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 5.623130099993432,
-    "predict_seconds": 0.18523180000192951,
+    "train_seconds": 3.2246063000056893,
+    "predict_seconds": 0.10492750001139939,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -38,8 +38,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 1.4373827999952482,
-    "predict_seconds": 0.07217150001088157,
+    "train_seconds": 0.9564728999976069,
+    "predict_seconds": 0.06258169998181984,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -49,8 +49,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 1.7333575000084238,
-    "predict_seconds": 0.42826610000338405,
+    "train_seconds": 1.5726214000023901,
+    "predict_seconds": 0.31395069998688996,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -60,8 +60,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 12.987792400002945,
-    "predict_seconds": 0.07958100001269486,
+    "train_seconds": 8.646639099984895,
+    "predict_seconds": 0.0355693000019528,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -71,8 +71,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 0.0018527999927755445,
-    "predict_seconds": 1.583372799999779,
+    "train_seconds": 0.0012967000366188586,
+    "predict_seconds": 1.6138249000068754,
     "n_train": 7600,
     "n_test": 1900
   },
@@ -82,8 +82,8 @@
     "precision_weighted": 1.0,
     "recall_weighted": 1.0,
     "f1_weighted": 1.0,
-    "train_seconds": 1.0103744000080042,
-    "predict_seconds": 0.1735227000026498,
+    "train_seconds": 0.5508526000194252,
+    "predict_seconds": 0.11055830004625022,
     "n_train": 7600,
     "n_test": 1900
   }
